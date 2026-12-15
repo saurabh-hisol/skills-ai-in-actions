@@ -15,6 +15,12 @@ jobs:
       - name: Install Copilot CLI
         run: npm install -g @github/copilot
 
+      - name: Run Copilot Directly
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_PAT }}
+        run: |
+          copilot -p "Give me a programming joke." -s
+
       - name: AI Inference
         id: ai-response
         uses: actions/ai-inference@v1
