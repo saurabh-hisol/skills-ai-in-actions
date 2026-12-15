@@ -8,10 +8,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
 
       - name: Install Copilot CLI
         run: npm install -g @github/copilot
@@ -20,16 +19,13 @@ jobs:
         id: ai-response
         uses: actions/ai-inference@v1
         with:
-          prompt: |
-            Give me a programming joke.
+          prompt: Give me a programming joke.
           model: gpt-4.1
         env:
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_PAT }}
 
       - name: Display AI Response
-        env:
-          AI_RESPONSE_FILE: ${{ steps.ai-response.outputs.response-file }}
         run: |
-          echo "## 🤖 AI Response" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          cat "$AI_RESPONSE_FILE" >> "$GITHUB_STEP_SUMMARY"
+          echo "## 🤖 AI Response" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "${{ steps.ai-response.outputs.response }}" >> $GITHUB_STEP_SUMMARY
