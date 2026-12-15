@@ -15,25 +15,30 @@ jobs:
       - name: Install Copilot CLI
         run: npm install -g @github/copilot
 
-      - name: Run Copilot Directly
-        env:
-          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_PAT }}
-        run: |
-          copilot -p "Give me a programming joke." -s
+      name: Ask AI
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ask-ai:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/setup-node@v6
+
+      - name: Install Copilot CLI
+        run: npm install -g @github/copilot
 
       - name: AI Inference
         id: ai-response
-        uses: actions/ai-inference@v1
-        with:
-          prompt: Give me a programming joke.
-          model: ''
         env:
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_PAT }}
+        run: |
+          copilot -p "Give me a programming joke." -s > response.txt
 
       - name: Display AI Response
-        env:
-          AI_RESPONSE_FILE: ${{ steps.ai-response.outputs.response-file }}
         run: |
           echo "## 🤖 AI Response" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          cat "$AI_RESPONSE_FILE" >> "$GITHUB_STEP_SUMMARY"
+          cat response.txt >> "$GITHUB_STEP_SUMMARY"
